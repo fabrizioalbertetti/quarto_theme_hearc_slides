@@ -207,6 +207,11 @@ $code-block-border-color: $hearc-light;
     margin: 0;
     padding: 0.3em 0.6em;
   }
+  // listes : retrait à gauche pour les puces (sinon coupées par overflow)
+  > ul:not(.hearc-block-title),
+  > ol:not(.hearc-block-title) {
+    padding-left: 1.6em;
+  }
   &.alert > .hearc-block-title {
     background: $hearc-red;
   }
