@@ -1,6 +1,11 @@
-# Extension Quarto : thème de diapositives HE-Arc Ingénierie (beamer PDF + slides reveal.js)
+# Extension Quarto : thème de diapositives HE-Arc Ingénierie (reveal.js + PDF)
 
-Extension Quarto pour produire des slides de cours (beamer PDF + reveal.js), avec un thème
+> [!WARNING]
+> **Version en développement.** Cette extension est encore en cours de développement
+> et a été créée principalement avec l'IA générative. Vérifiez les rendus avant de les
+> distribuer.
+
+Extension Quarto pour produire des slides de cours (reveal.js, avec export PDF), avec un thème
 graphique aligné sur le logo HE-Arc Ingénierie (rouge `#FF0000`, noir, fond blanc).
 
 ![Exemple de diapositive du PDF généré par l'extension.](example/images/rendu-exemple-diapositive.png)
@@ -29,11 +34,8 @@ et `cours_files/` après l'export du PDF (voir plus bas).
 Dans le dépôt du cours :
 
 ```sh
-quarto add fabrizioalbertetti/quarto_theme_hearc_slides/extension
+quarto add fabrizioalbertetti/quarto_theme_hearc_slides
 ```
-
-Le dépôt GitHub contient aussi l'exemple : `/extension` est donc nécessaire pour
-indiquer à Quarto le dossier de l'extension.
 
 L'extension est installée dans `_extensions/fabrizioalbertetti/theme-hearc-slides/` (à committer avec le
 cours). Utiliser ensuite le format dans `_quarto.yml` ou dans l'en-tête d'un `.qmd` :
@@ -80,10 +82,10 @@ copier à la main.
 ### Mise à jour
 
 ```sh
-quarto update extension fabrizioalbertetti/quarto_theme_hearc_slides/extension
+quarto update extension fabrizioalbertetti/quarto_theme_hearc_slides
 ```
 
-Pour figer une version, ajouter un tag : `quarto add fabrizioalbertetti/quarto_theme_hearc_slides/extension@v2.0.0`.
+Pour figer une version, ajouter un tag : `quarto add fabrizioalbertetti/quarto_theme_hearc_slides@v2.2.0`.
 
 ## Utilisation
 
@@ -202,6 +204,45 @@ outline:
 Une section hors plan (par ex. un TP ou « Questions ? » en fin de cours) :
 `# Questions ? {.unlisted}` ; elle garde la page de section habituelle.
 
+## Support complet et sommaire
+
+Pour distribuer **tous les chapitres dans un seul PDF**, créer une présentation qui inclut
+chaque chapitre, précédé d'un titre `#` avec la classe `.chapitre` :
+
+```markdown
+---
+subtitle: "Support de cours complet"
+outline: false            # sinon le plan listerait les sections de tous les chapitres
+---
+
+# Chap. 1 - Introduction {.chapitre}
+
+{{< include 01_Introduction.qmd >}}
+
+# Chap. 2 - Analyse lexicale {.chapitre}
+
+{{< include 02_Analyse_Lexicale.qmd >}}
+
+<!-- chaque chapitre inclus apporte son propre « subtitle » : le rétablir -->
+---
+subtitle: "Support de cours complet"
+---
+```
+
+Dès qu'il y a des titres `{.chapitre}`, une diapositive **Sommaire** est ajoutée après la
+page de titre : les chapitres (en gras) et leurs sections, sur deux colonnes, avec un lien
+vers chaque diapositive. Elle est recalculée à chaque rendu. Sans titre `{.chapitre}`, rien
+ne change. Options :
+
+```yaml
+sommaire: false           # pas de sommaire
+sommaire:
+  title: "Table des matières"  # titre de la diapositive (défaut : « Sommaire »)
+  sections: false              # chapitres seulement
+```
+
+Une section hors sommaire : `# Titre {.unlisted}`.
+
 ## Citer les sources
 
 Une image, un schéma, une définition ou une citation repris d'un tiers indique sa source
@@ -281,36 +322,37 @@ l'emporteraient sinon.
 ## Structure du dépôt
 
 ```
-extension/                   l'extension Quarto (installée par `quarto add`)
-  _extensions/theme-hearc-slides/
+_extensions/theme-hearc-slides/  l'extension Quarto (installée par `quarto add`)
     _extension.yml           format `theme-hearc-slides-revealjs` (16:9, français, export PDF…)
     hearc-ing.scss           thème (couleurs, polices, titre, pied de page, blocs)
     title-slide.html         page de titre (cours, classe, logo)
     outline.lua              plan du cours sur chaque page de section `#`
+    sommaire.lua             sommaire du support complet (titres `# … {.chapitre}`)
     course-meta.lua          transmet `course.*` au thème ; regroupe les titres `###` en blocs
     sources.lua              sources des images et des blocs (attribut `source="…"`)
     pdf-export.lua           après le rendu, exporte `cours.html` en `cours.pdf` (navigateur sans interface)
+    pdf-export.py            export PDF appelé par pdf-export.lua
     pdf-print.html           ajustements du mode impression (diapositives défilantes, pied de page)
+    outline.html             styles et script du plan du cours
     frag/                    plugin reveal.js : animations paragraphe par paragraphe (`[]{.frag ...}`)
     drawio-fragments.lua     insère les schémas `.drawio.svg` animés dans la page
     logo-he-arc-ing.jpg      logo de la page de titre
 example/                     projet Quarto d'exemple qui utilise l'extension
   _quarto.yml                paramètres communs du cours
   01-exemple.qmd             présentation d'exemple
-  images/                    images SVG
-    src/                     sources TikZ ; `sh images/src/build.sh` régénère les images
-    build-drawio.ps1       génère les versions éditables dans draw.io
+  images/                    images SVG et capture d'écran du README
+    src/                     sources TikZ et draw.io ; `sh images/src/build.sh` régénère les images
+      build-drawio.ps1       génère les versions éditables dans draw.io
 ```
 
 ## Développement
 
-L'exemple utilise une copie locale de l'extension (`example/_extensions/`, ignorée par git).
-Après chaque modification dans `extension/`, la réinstaller puis regénérer l'exemple :
+L'exemple utilise une copie de l'extension (`example/_extensions/`). Après chaque
+modification dans `_extensions/`, la recopier puis regénérer l'exemple :
 
 ```sh
-cd example
-quarto add ../extension --no-prompt
-quarto render                   # → example/_output/01-exemple.pdf
+cp -r _extensions/theme-hearc-slides/. example/_extensions/fabrizioalbertetti/theme-hearc-slides/
+cd example && quarto render     # → example/_output/01-exemple.pdf
 ```
 
 Les fichiers `images/*.drawio.svg` conservent le rendu SVG et contiennent aussi
@@ -338,7 +380,7 @@ Exemple : `example/images/src/pipeline.drawio`, diapositive « Schéma draw.io a
 
 ## Personnalisation
 
-- **Couleurs, polices, mise en page** : `extension/_extensions/theme-hearc-slides/hearc-ing.scss`.
+- **Couleurs, polices, mise en page** : `_extensions/theme-hearc-slides/hearc-ing.scss`.
   Pour une modification propre à un cours, éditer la copie installée dans ce cours ;
   pour la partager, la faire dans ce dépôt puis `quarto update` dans les cours.
 - **Autre thème** : `theme: simple` (ou tout thème reveal.js) sous `format: theme-hearc-slides-revealjs:`.
