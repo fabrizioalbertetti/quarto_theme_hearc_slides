@@ -160,7 +160,8 @@ $code-block-border-color: $hearc-light;
 // Listes : puces rondes rouges, sous-puces cerclées
 // ---------------------------------------------------------------------------
 .reveal ul,
-.reveal ul ul {
+.reveal ul ul,
+.reveal ul ul ul {
   list-style: none;
   > li {
     position: relative;
@@ -249,10 +250,14 @@ $code-block-border-color: $hearc-light;
   width: 100%;
 }
 
-// Élément de liste dont tout le texte est un fragment pas encore affiché :
-// masquer aussi la puce ou le numéro
-.reveal li:has(> .fragment:only-child:not(.visible)) {
+// Élément de liste dont le texte commence par un fragment pas encore affiché :
+// masquer aussi la puce ou le numéro (seulement la puce, pas le <li>, pour ne
+// pas masquer une éventuelle sous-liste qui a ses propres fragments)
+.reveal ul > li:has(> .fragment:first-child:not(.visible))::before {
   visibility: hidden;
+}
+.reveal ol > li:has(> .fragment:first-child:not(.visible))::marker {
+  color: transparent;
 }
 
 .reveal table {
