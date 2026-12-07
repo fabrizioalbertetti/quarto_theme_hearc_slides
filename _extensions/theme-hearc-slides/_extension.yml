@@ -1,6 +1,6 @@
 title: Thème HE-Arc Ingénierie pour slides (reveal.js + export PDF)
 author: Fabrizio Albertetti
-version: 2.2.1
+version: 2.2.2
 quarto-required: ">=1.4.0"
 contributes:
   # Ajouté automatiquement au projet qui installe l'extension :
@@ -21,11 +21,12 @@ contributes:
         - course-meta.lua
         # sommaire du support complet (titres « # … {.chapitre} »)
         - sommaire.lua
+        # sources des images et des blocs (attribut source="…"), après
+        # course-meta.lua qui crée les blocs « ### » et avant
+        # drawio-fragments.lua qui remplace les images .drawio.svg par du SVG
+        - sources.lua
         # schémas draw.io animés (propriétés fragment / fragment-out)
         - drawio-fragments.lua
-        # sources des images et des blocs (attribut source="…"), après
-        # course-meta.lua qui crée les blocs « ### »
-        - sources.lua
       slide-level: 2
       lang: fr
       highlight-style: github
