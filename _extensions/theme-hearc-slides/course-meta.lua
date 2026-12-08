@@ -18,7 +18,7 @@ local function course_line(name, class)
   line:extend(name)
   if #name > 0 and #class > 0 then
     line:insert(pandoc.Space())
-    line:insert(pandoc.Span("•", { class = "hearc-dot" }))
+    line:insert(pandoc.Span("-", { class = "hearc-dot" }))
     line:insert(pandoc.Space())
   end
   line:extend(class)
