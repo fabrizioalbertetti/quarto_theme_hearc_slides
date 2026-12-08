@@ -177,6 +177,38 @@ def wait_for_layout(devtools):
     raise RuntimeError(f"la mise en page PDF de Reveal.js n'est pas terminée : {state}")
 
 
+# Vrai quand MathJax a fini de mettre en forme les formules (MathJax 2 ou 3).
+# Si la page contient des formules mais que MathJax n'est pas encore chargé, on attend.
+MATHJAX_DONE = r"""(function () {
+  if (window.__hearcMathDone !== undefined) return window.__hearcMathDone;
+  var mj = window.MathJax;
+  var hasMath = document.querySelector('.math, script[type^="math/tex"]') !== null;
+  if (!hasMath) return true;
+  if (!mj || (!(mj.Hub && mj.Hub.Queue) && !(mj.startup && mj.startup.promise))) return false;
+  window.__hearcMathDone = false;
+  var done = function () { window.__hearcMathDone = true; };
+  if (mj.Hub && mj.Hub.Queue) mj.Hub.Queue(done);
+  else mj.startup.promise.then(done, done);
+  return window.__hearcMathDone;
+})()"""
+
+
+def wait_for_mathjax(devtools, timeout=120):
+    """Attend la fin du rendu MathJax : sinon, les formules des longues présentations
+    sont imprimées en TeX brut (le PDF est généré avant que MathJax ait terminé)."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        result = devtools.command(
+            "Runtime.evaluate",
+            {"expression": MATHJAX_DONE, "returnByValue": True},
+        )
+        if result.get("result", {}).get("value"):
+            time.sleep(0.5)  # laisser Reveal.js recalculer la mise en page
+            return
+        time.sleep(0.2)
+    print("pdf-export : MathJax n'a pas terminé, formules peut-être non rendues", file=sys.stderr)
+
+
 def export(browser, html, pdf):
     html = Path(html).resolve()
     pdf = Path(pdf).resolve()
@@ -203,6 +235,7 @@ def export(browser, html, pdf):
             devtools = DevTools(target["webSocketDebuggerUrl"])
             devtools.command("Runtime.enable")
             state = wait_for_layout(devtools)
+            wait_for_mathjax(devtools)
             result = devtools.command(
                 "Page.printToPDF",
                 {"printBackground": True, "preferCSSPageSize": True},
